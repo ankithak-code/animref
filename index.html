@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimRef — animation reference library</title>
+  <meta name="description" content="A free, hand-picked library of animation reference clips.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">●</span>
+      <h1>AnimRef</h1>
+      <span class="tagline">reference clips for animators</span>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search by action or feeling — e.g. jump, heavy lift, nervous, grief…" autocomplete="off">
+    </div>
+    <a id="suggest-link" class="suggest" href="#" target="_blank" rel="noopener" hidden>+ Suggest a clip</a>
+  </header>
+
+  <nav class="filters">
+    <div id="categories" class="chips"></div>
+    <div id="tags" class="chips tags"></div>
+  </nav>
+
+  <main>
+    <p id="status" class="status">Loading clips…</p>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" data-close aria-label="Close">×</button>
+      <div id="modal-player" class="modal-player"></div>
+      <div class="modal-info">
+        <h2 id="modal-title"></h2>
+        <p id="modal-meta" class="meta"></p>
+        <p id="modal-notes"></p>
+        <a id="modal-source" href="#" target="_blank" rel="noopener">Open original ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>Clips belong to their original creators and are embedded from their platforms.</footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
