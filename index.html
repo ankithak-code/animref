@@ -1,55 +1,72 @@
 <!DOCTYPE html>
+<!--
+  AnimRef – the only HTML page of the site.
+  Every "page" (Home, Browse, Links, Submit, Search, Admin) is drawn into <main id="app">
+  by js/app.js, based on the part of the address after the # (e.g. animref/#/browse).
+  HARDCODED FILE NAMES: css/style.css, js/config.js, js/app.js (must stay in these folders).
+-->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AnimRef — animation reference library</title>
-  <meta name="description" content="A free, hand-picked library of animation reference clips.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AnimRef – animation reference clips</title>
+  <meta name="description" content="A collection of animation reference clips: acting, body mechanics, mocap, dialogue, creatures and animated scenes.">
+  <!-- Tells YouTube which site is embedding its player (needed for embeds to work) -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo">●</span>
-      <h1>AnimRef</h1>
-      <span class="tagline">reference clips for animators</span>
-    </div>
-    <div class="search-wrap">
-      <input id="search" type="search" placeholder="Search by action or feeling — e.g. jump, heavy lift, nervous, grief…" autocomplete="off">
-    </div>
-    <a id="suggest-link" class="suggest" href="#" target="_blank" rel="noopener" hidden>+ Suggest a clip</a>
+
+  <!-- ===== Top menu bar (same on every page) ===== -->
+  <header class="topbar">
+    <a class="logo" href="#/">Anim<span>Ref</span></a>
+
+    <!-- Menu links. To add a page: add a link here AND a route in app.js (section 5). -->
+    <nav class="menu" id="menu">
+      <a href="#/" data-route="">Newest</a>
+      <a href="#/browse" data-route="browse">Browse</a>
+      <a href="#/links" data-route="links">Links</a>
+      <a href="#/submit" data-route="submit">Submit</a>
+    </nav>
+
+    <!-- Quick search: searches titles, tags, film names, moves, creators, descriptions -->
+    <form class="quicksearch" id="quicksearch" role="search">
+      <input id="quicksearch-input" type="search" placeholder="Search clips, tags or a code (c0042)…" list="tag-list" autocomplete="off" aria-label="Search">
+      <button type="submit" aria-label="Search">Search</button>
+    </form>
+    <a class="adv-link" href="#/search">Advanced search</a>
+    <a class="admin-link" href="#/admin" data-route="admin" title="Admin">Admin</a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button>
   </header>
 
-  <nav class="filters">
-    <div id="categories" class="chips"></div>
-    <div id="tags" class="chips tags"></div>
-  </nav>
+  <!-- Shown only when config.js has no SCRIPT_URL yet -->
+  <div class="demo-banner" id="demo-banner" hidden>
+    Demo mode: showing the starter clips from <code>data/demo-clips.json</code>. Submissions, reports and admin edits work once you connect your Google Sheet (see the setup guide).
+  </div>
 
-  <main>
-    <p id="status" class="status">Loading clips…</p>
-    <div id="grid" class="grid"></div>
+  <!-- ===== Page content is drawn here by app.js ===== -->
+  <main id="app" class="page">
+    <p class="loading">Loading clips…</p>
   </main>
 
-  <div id="modal" class="modal" hidden>
+  <!-- ===== Pop-up player (hidden until you click a clip) ===== -->
+  <div class="modal" id="modal" hidden>
     <div class="modal-backdrop" data-close></div>
-    <div class="modal-box">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Clip">
       <button class="modal-close" data-close aria-label="Close">×</button>
-      <div id="modal-player" class="modal-player"></div>
-      <div class="modal-info">
-        <h2 id="modal-title"></h2>
-        <p id="modal-meta" class="meta"></p>
-        <p id="modal-notes"></p>
-        <a id="modal-source" href="#" target="_blank" rel="noopener">Open original ↗</a>
-      </div>
+      <div id="modal-content"></div>
     </div>
   </div>
 
-  <footer>Clips belong to their original creators and are embedded from their platforms.</footer>
+  <!-- Tag suggestions used by every tag box on the site (filled by app.js) -->
+  <datalist id="tag-list"></datalist>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <footer class="footer">
+    AnimRef links to videos hosted on YouTube, Vimeo, TikTok and Instagram. All videos belong to their creators.
+  </footer>
+
+  <!-- config.js must load before app.js -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
