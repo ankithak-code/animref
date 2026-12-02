@@ -182,6 +182,7 @@ function route() {
   const [page, ...rest] = path.split('/');
   const arg = rest.join('/');
   closeModal();
+  moreLists = {};   // new page: forget the previous page's "Load more" lists
   document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('active', a.dataset.route === page));
   document.getElementById('menu').classList.remove('open');
   window.scrollTo(0, 0);
@@ -197,9 +198,26 @@ function route() {
 
 /* ========== 6. PAGES ========== */
 // --- A grid of clip cards (used by most pages) ---
+// Long lists only draw PAGE_SIZE cards at first (set in config.js), with a "Load more"
+// button underneath. This keeps pages quick even when a category has hundreds of clips.
+let moreLists = {};   // the not-yet-shown part of each long list, keyed by the grid's id
 function grid(clips, emptyMsg = 'No clips here yet.') {
   if (!clips.length) return `<p class="empty">${esc(emptyMsg)}</p>`;
-  return `<div class="grid">${clips.map(card).join('')}</div>`;
+  const size = CFG.PAGE_SIZE || 48;
+  if (clips.length <= size) return `<div class="grid">${clips.map(card).join('')}</div>`;
+  const key = 'grid-' + Object.keys(moreLists).length;   // a unique id for this grid on the page
+  moreLists[key] = clips.slice(size);                     // remember the rest for later
+  return `<div class="grid" id="${key}">${clips.slice(0, size).map(card).join('')}</div>
+    <p class="more"><button class="btn" data-more="${key}">Load more (${clips.length - size} left)</button></p>`;
+}
+// Runs when "Load more" is clicked: adds the next PAGE_SIZE cards to the same grid.
+function loadMore(btn) {
+  const key = btn.dataset.more, size = CFG.PAGE_SIZE || 48;
+  const rest = moreLists[key] || [];
+  document.getElementById(key).insertAdjacentHTML('beforeend', rest.slice(0, size).map(card).join(''));
+  moreLists[key] = rest.slice(size);
+  if (moreLists[key].length) btn.textContent = `Load more (${moreLists[key].length} left)`;
+  else btn.parentElement.remove();                        // nothing left: hide the button
 }
 function card(c) {
   const t = thumbUrl(c);
@@ -799,6 +817,8 @@ function openEdit(id) {
 // One click listener for the whole page: cards open the player, data-edit opens the editor,
 // anything with data-close closes the pop-up.
 document.addEventListener('click', e => {
+  const moreBtn = e.target.closest('[data-more]');
+  if (moreBtn) return loadMore(moreBtn);
   const editBtn = e.target.closest('[data-edit]');
   if (editBtn) { e.preventDefault(); return openEdit(editBtn.dataset.edit); }
   if (e.target.closest('[data-close]')) return closeModal();
