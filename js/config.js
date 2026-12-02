@@ -16,7 +16,10 @@ window.ANIMREF_CONFIG = {
   //    If you add one here, also add it to CATEGORIES at the top of Code.gs.
   CATEGORIES: [
     { name: "Acting",                 blurb: "Performance, pantomime and physical comedy" },
-    { name: "Body Mechanics & Mocap", blurb: "Weight, force and timing; raw and behind-the-scenes mocap" },
+    { name: "Locomotion",             blurb: "Walks, runs, jumps and rolls: getting from A to B" },
+    { name: "Combat & Stunts",        blurb: "Fights, martial arts, stunt work and fight previs" },
+    { name: "Acrobatics & Sport",     blurb: "Gymnastics, parkour, dance and sports technique" },
+    { name: "Body Mechanics & Mocap", blurb: "Weight, effort, everyday actions and motion capture" },
     { name: "Dialogue & Lip Sync",    blurb: "Monologues and conversations for lip sync and facial acting" },
     { name: "Creature & Animal",      blurb: "Quadrupeds, birds, cats and creature work" },
     { name: "Animated Reference",     blurb: "Shots from animated films, shorts and animators' reels" }
@@ -26,5 +29,9 @@ window.ANIMREF_CONFIG = {
   TAG_GROUPS: ["Action", "Feeling", "Subject", "Style", "Other"],
 
   // 5) How many clips the home page shows under "Newest".
-  HOME_COUNT: 24
+  HOME_COUNT: 24,
+
+  // 6) Long lists (a category, a tag, search results) show this many clips at first,
+  //    with a "Load more" button underneath. Lower it if pages feel slow on phones.
+  PAGE_SIZE: 48
 };
