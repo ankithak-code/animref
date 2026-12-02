@@ -52,17 +52,20 @@
   }
 
   // ---------- Work out which platform a link is from ----------
-  function getEmbed(url) {
+  function getEmbed(url, start, end) {
     var m;
+    start = parseInt(start, 10) || 0;
+    end = parseInt(end, 10) || 0;
     if ((m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/))) {
       var isShort = url.indexOf("/shorts/") > -1;
       return { platform: "YouTube", tall: isShort,
-        src: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&rel=0",
+        src: "https://www.youtube.com/embed/" + m[1] + "?autoplay=1&rel=0" +
+          (start ? "&start=" + start : "") + (end ? "&end=" + end : ""),
         thumb: "https://img.youtube.com/vi/" + m[1] + "/hqdefault.jpg" };
     }
     if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/))) {
       return { platform: "Vimeo", tall: false,
-        src: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1",
+        src: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1" + (start ? "#t=" + start + "s" : ""),
         thumb: "https://vumbnail.com/" + m[1] + ".jpg" };
     }
     if ((m = url.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/))) {
@@ -82,13 +85,18 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (text) {
       allClips = parseCSV(text)
-        .filter(function (c) { return /^(yes|y|true|1|approved)$/i.test(c.approved || ""); })
+        // A clip shows if status = approved (Google Sheet) or approved = yes (old clips.csv)
+        .filter(function (c) { return /^(yes|y|true|1|approved)$/i.test(c.status || c.approved || ""); })
         .filter(function (c) { return c.url; })
         .map(function (c) {
-          c.actions = splitTags(c.action_tags);
+          c.actions = splitTags(c.tags || c.action_tags);
           c.feelings = splitTags(c.feeling_tags);
-          c.embed = getEmbed(c.url);
-          c.searchText = [c.title, c.category, c.action_tags, c.feeling_tags, c.notes].join(" ").toLowerCase();
+          c.embed = getEmbed(c.url, c.start_sec, c.end_sec);
+          if (c.thumbnail_url) c.embed.thumb = c.thumbnail_url;
+          if (c.orientation) c.embed.tall = /portrait/i.test(c.orientation);
+          c.notesText = c.description || c.notes || "";
+          c.searchText = [c.title, c.category, c.tags, c.action_tags, c.feeling_tags, c.move_name,
+            c.description, c.notes, c.creator, c.film_or_source].join(" ").toLowerCase();
           return c;
         });
       buildCategoryChips();
@@ -101,6 +109,11 @@
   // ---------- Filters ----------
   function buildCategoryChips() {
     var cats = ["All"].concat(config.CATEGORIES || []);
+    // Also show any category used in the sheet that isn't in config.js
+    allClips.forEach(function (c) {
+      var known = cats.some(function (k) { return k.toLowerCase() === (c.category || "").toLowerCase(); });
+      if (c.category && !known) cats.push(c.category);
+    });
     catBox.innerHTML = "";
     cats.forEach(function (cat) {
       var b = document.createElement("button");
@@ -132,7 +145,7 @@
   // ---------- Draw the grid ----------
   function render() {
     var inCategory = allClips.filter(function (c) {
-      return state.category === "All" || c.category.toLowerCase() === state.category.toLowerCase();
+      return state.category === "All" || (c.category || "").toLowerCase() === state.category.toLowerCase();
     });
     buildTagChips(inCategory);
 
@@ -180,7 +193,7 @@
     h.textContent = c.title || "Untitled clip";
     var meta = document.createElement("p");
     meta.className = "meta";
-    meta.textContent = [c.category, c.embed.platform].filter(Boolean).join(" · ");
+    meta.textContent = [c.move_name, c.category, c.embed.platform].filter(Boolean).join(" · ");
     var tags = document.createElement("div");
     tags.className = "card-tags";
     c.actions.forEach(function (t) { tags.appendChild(tagEl(t, "")); });
@@ -214,8 +227,9 @@
     player.appendChild(f);
     document.getElementById("modal-title").textContent = c.title || "Untitled clip";
     document.getElementById("modal-meta").textContent =
-      [c.category, c.submitted_by ? "added by " + c.submitted_by : ""].filter(Boolean).join(" · ");
-    document.getElementById("modal-notes").textContent = c.notes || "";
+      [c.category, c.film_or_source, c.creator ? "by " + c.creator : "",
+        c.submitted_by ? "added by " + c.submitted_by : ""].filter(Boolean).join(" · ");
+    document.getElementById("modal-notes").textContent = c.notesText;
     document.getElementById("modal-source").href = c.url;
     modal.hidden = false;
   }
