@@ -6,7 +6,7 @@ window.ANIMREF_CONFIG = {
   // 1) Your Apps Script web-app address (ends in /exec). Paste it between the quotes.
   //    Leave it empty ("") to run in DEMO MODE, which reads data/demo-clips.json instead.
   //    HARDCODED CONNECTION: this is the only link between the website and your Sheet.
-  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwZEPgcnn2WTqRYJFj3ARDn1WYxL1ioFyZMHayyc5acAuG62SaJxSThcW8r1PxfczOK/exec",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyqMO6n0O1XX63S2frDV44jjqYIiY0_Ny_WV2zAfn6e-z6JwfFzTap-9osgw_kVdV4icw/exec",
 
   // 2) Demo data file (only used when SCRIPT_URL is empty).
   DEMO_DATA_FILE: "data/demo-clips.json",
