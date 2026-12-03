@@ -17,7 +17,8 @@ window.ANIMREF_CONFIG = {
   CATEGORIES: [
     { name: "Acting",                 blurb: "Performance, pantomime and physical comedy" },
     { name: "Locomotion",             blurb: "Walks, runs, jumps and rolls: getting from A to B" },
-    { name: "Combat & Stunts",        blurb: "Fights, martial arts, stunt work and fight previs" },
+    { name: "Combat & Stunts",        blurb: "Unarmed fights, martial arts, stunt work and fight previs" },
+    { name: "Weapons",                blurb: "Swords, staffs, spears, bows, shields and gun handling" },
     { name: "Acrobatics & Sport",     blurb: "Gymnastics, parkour, dance and sports technique" },
     { name: "Body Mechanics & Mocap", blurb: "Weight, effort, everyday actions and motion capture" },
     { name: "Dialogue & Lip Sync",    blurb: "Monologues and conversations for lip sync and facial acting" },
